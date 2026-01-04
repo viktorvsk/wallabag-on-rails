@@ -15,6 +15,15 @@ RSpec.describe "Api::EntriesController", type: :request do
       expect(response).to have_http_status(:success)
       json = json_response
       expect(json["_embedded"]["items"].length).to eq(3)
+      expect(json["_links"]).to be_present
+      item = json["_embedded"]["items"].first
+      expect(item["user_name"]).to eq(user.username)
+      expect(item["user_email"]).to eq(user.email)
+      expect(item["tags"]).to be_an(Array)
+      expect(item["annotations"]).to be_an(Array)
+      expect(item["created_at"]).to match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+      expect(item["_links"]).to be_present
+      expect(item["_links"]["self"]).to be_present
     end
 
     it "filters by archived status" do
@@ -44,6 +53,11 @@ RSpec.describe "Api::EntriesController", type: :request do
       expect(json["page"]).to eq(2)
       expect(json["limit"]).to eq(10)
       expect(json["_embedded"]["items"].length).to eq(10)
+      expect(json["_links"]).to be_present
+      expect(json["_links"]["self"]).to be_present
+      expect(json["_links"]["first"]).to be_present
+      expect(json["_links"]["last"]).to be_present
+      expect(json["_links"]["next"]).to be_present
     end
   end
 
@@ -54,6 +68,13 @@ RSpec.describe "Api::EntriesController", type: :request do
       json = json_response
       expect(json["id"]).to eq(entry.id)
       expect(json["url"]).to eq(entry.url)
+      expect(json["user_name"]).to eq(user.username)
+      expect(json["user_email"]).to eq(user.email)
+      expect(json["tags"]).to be_an(Array)
+      expect(json["created_at"]).to match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+      expect(json["_links"]).to be_present
+      expect(json["_links"]["self"]).to be_present
+      expect(json["_links"]["self"]["href"]).to eq("/api/entries/#{entry.id}")
     end
   end
 

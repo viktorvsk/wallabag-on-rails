@@ -24,6 +24,11 @@ RSpec.describe "Api::SearchController", type: :request do
       json = json_response
       expect(json["page"]).to eq(2)
       expect(json["_embedded"]["items"].length).to eq(10)
+      expect(json["_links"]).to be_present
+      expect(json["_links"]["self"]).to be_present
+      expect(json["_links"]["first"]).to be_present
+      expect(json["_links"]["last"]).to be_present
+      expect(json["_links"]["next"]).to be_present
     end
   end
 end

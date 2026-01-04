@@ -17,8 +17,9 @@ module Api
       render json: {
         page: page,
         limit: per_page,
-        total: total,
         pages: pages,
+        total: total,
+        _links: build_pagination_links(page, pages, params),
         _embedded: {
           items: entries.map { |entry| EntrySerializerService.serialize(entry, include_content) }
         }
@@ -143,6 +144,42 @@ module Api
       tag = Tag.find(params[:tag])
       TagManagementService.remove_tag_from_entry(entry, tag)
       render json: { success: true }
+    end
+
+    private
+
+    def build_pagination_links(current_page, total_pages, query_params)
+      base_url = request.base_url
+      path = "/api/entries"
+      query_string = build_query_string(query_params)
+
+      links = {
+        self: {
+          href: "#{base_url}#{path}#{query_string}"
+        },
+        first: {
+          href: "#{base_url}#{path}#{build_query_string(query_params, page: 1)}"
+        },
+        last: {
+          href: "#{base_url}#{path}#{build_query_string(query_params, page: total_pages)}"
+        }
+      }
+
+      if current_page < total_pages
+        links[:next] = {
+          href: "#{base_url}#{path}#{build_query_string(query_params, page: current_page + 1)}"
+        }
+      end
+
+      links
+    end
+
+    def build_query_string(params, overrides = {})
+      query_params = request.query_parameters.merge(overrides.stringify_keys)
+      query_params = query_params.reject { |_k, v| v.blank? }
+      return "" if query_params.empty?
+
+      "?" + query_params.map { |k, v| "#{CGI.escape(k.to_s)}=#{CGI.escape(v.to_s)}" }.join("&")
     end
   end
 end
