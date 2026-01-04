@@ -21,13 +21,26 @@ default: &default
 
 
 development:
-  <<: *default
-  host: localhost
-  port: 5432
-  password: password
-  username: postgres
-  database: memories_development
-  gssencmode: disable
+  primary: &primary_development
+    <<: *default
+    host: localhost
+    port: 5432
+    password: password
+    username: postgres
+    database: memories_development
+    gssencmode: disable
+  cache:
+    <<: *primary_development
+    database: memories_development_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_development
+    database: memories_development_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_development
+    database: memories_development_cable
+    migrations_paths: db/cable_migrate
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -60,13 +73,26 @@ development:
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  <<: *default
-  host: localhost
-  port: 5432
-  password: password
-  username: postgres
-  database: memories_test
-  gssencmode: disable
+  primary: &primary_test
+    <<: *default
+    host: localhost
+    port: 5432
+    password: password
+    username: postgres
+    database: memories_test
+    gssencmode: disable
+  cache:
+    <<: *primary_test
+    database: memories_test_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_test
+    database: memories_test_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_test
+    database: memories_test_cable
+    migrations_paths: db/cable_migrate
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
 # ever seen by anyone, they now have access to your database.

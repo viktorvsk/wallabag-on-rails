@@ -8,7 +8,7 @@
 /.bundle
 
 /.env*
-!/.env.examle
+!/.env.example
 
 # Ignore all logfiles and tempfiles.
 /log/*
