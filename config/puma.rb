@@ -43,3 +43,9 @@ if ENV["PIDFILE"]
 elsif ENV["RAILS_ENV"] != "production"
   pidfile "tmp/pids/server.pid"
 end
+
+# Graceful shutdown timeout (in seconds)
+# Puma will wait this long for workers to finish their current requests
+# before forcefully terminating. If there are no active requests, shutdown is immediate.
+# This ensures clean termination in Docker containers when receiving SIGTERM.
+worker_shutdown_timeout ENV.fetch("PUMA_WORKER_SHUTDOWN_TIMEOUT", 5).to_i

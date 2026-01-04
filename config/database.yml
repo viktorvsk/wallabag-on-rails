@@ -23,11 +23,11 @@ default: &default
 development:
   primary: &primary_development
     <<: *default
-    host: localhost
-    port: 5432
-    password: password
-    username: postgres
-    database: memories_development
+    host: <%= ENV.fetch("POSTGRES_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("POSTGRES_PORT") { 5432 } %>
+    password: <%= ENV.fetch("POSTGRES_PASSWORD") { "password" } %>
+    username: <%= ENV.fetch("POSTGRES_USER") { "postgres" } %>
+    database: <%= ENV.fetch("POSTGRES_DB") { "memories_development" } %>
     gssencmode: disable
   cache:
     <<: *primary_development
@@ -75,11 +75,11 @@ development:
 test:
   primary: &primary_test
     <<: *default
-    host: localhost
-    port: 5432
-    password: password
-    username: postgres
-    database: memories_test
+    host: <%= ENV.fetch("POSTGRES_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("POSTGRES_PORT") { 5432 } %>
+    password: <%= ENV.fetch("POSTGRES_PASSWORD") { "password" } %>
+    username: <%= ENV.fetch("POSTGRES_USER") { "postgres" } %>
+    database: <%= ENV.fetch("POSTGRES_DB") { "memories_test" } %>
     gssencmode: disable
   cache:
     <<: *primary_test

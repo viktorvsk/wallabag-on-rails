@@ -61,6 +61,8 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: memories-web
+    init: true
+    stop_grace_period: 5s
     environment:
       RAILS_ENV: development
       DATABASE_URL: postgres://postgres:password@postgres:5432/memories_development
@@ -88,6 +90,8 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: memories-jobs
+    init: true
+    stop_grace_period: 5s
     environment:
       RAILS_ENV: development
       DATABASE_URL: postgres://postgres:password@postgres:5432/memories_development
