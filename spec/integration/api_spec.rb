@@ -44,7 +44,7 @@ RSpec.describe "Wallabag API", type: :request do
       response "200", "Refresh token response" do
         let(:user) { create(:user) }
         let(:client) { create(:oauth_client, user: user) }
-        let(:refresh_token_value) { OAuthTokenService.generate_refresh_token(user, client) }
+        let(:refresh_token_value) { OauthTokenService.generate_refresh_token(user, client) }
         let(:grant_type) { "refresh_token" }
         let(:client_id) { client.client_id }
         let(:client_secret) { client.client_secret }

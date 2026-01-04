@@ -3,7 +3,7 @@ require "rails_helper"
 # Load the service manually for tests
 require_relative "../../app/services/oauth_token_service"
 
-RSpec.describe OAuthTokenService, type: :service do
+RSpec.describe OauthTokenService, type: :service do
   before do
     # Ensure the service is loaded
     load Rails.root.join("app/services/oauth_token_service.rb")
@@ -53,7 +53,7 @@ RSpec.describe OAuthTokenService, type: :service do
     it "raises error for invalid token" do
       expect {
         described_class.validate_token("invalid.token.here")
-      }.to raise_error(OAuthTokenService::InvalidTokenError)
+      }.to raise_error(OauthTokenService::InvalidTokenError)
     end
 
     it "raises error for expired token" do
@@ -61,7 +61,7 @@ RSpec.describe OAuthTokenService, type: :service do
       token = described_class.generate_access_token(user, client)
       expect {
         described_class.validate_token(token)
-      }.to raise_error(OAuthTokenService::InvalidTokenError)
+      }.to raise_error(OauthTokenService::InvalidTokenError)
     end
   end
 
@@ -75,7 +75,7 @@ RSpec.describe OAuthTokenService, type: :service do
     it "raises error for invalid token" do
       expect {
         described_class.extract_user_from_token("invalid")
-      }.to raise_error(OAuthTokenService::InvalidTokenError)
+      }.to raise_error(OauthTokenService::InvalidTokenError)
     end
 
     it "raises error if user not found" do
@@ -83,7 +83,7 @@ RSpec.describe OAuthTokenService, type: :service do
       user.destroy
       expect {
         described_class.extract_user_from_token(token)
-      }.to raise_error(OAuthTokenService::InvalidTokenError)
+      }.to raise_error(OauthTokenService::InvalidTokenError)
     end
   end
 end

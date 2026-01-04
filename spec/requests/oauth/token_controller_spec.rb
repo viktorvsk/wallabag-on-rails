@@ -82,7 +82,7 @@ RSpec.describe "OAuth::TokenController", type: :request do
 
     context "with refresh_token grant type" do
       let(:refresh_token) do
-        OAuthTokenService.generate_refresh_token(user, client)
+        OauthTokenService.generate_refresh_token(user, client)
       end
 
       it "returns new tokens for valid refresh token" do
@@ -114,7 +114,7 @@ RSpec.describe "OAuth::TokenController", type: :request do
       end
 
       it "returns error for access token used as refresh token" do
-        access_token = OAuthTokenService.generate_access_token(user, client)
+        access_token = OauthTokenService.generate_access_token(user, client)
         post "/oauth/v2/token", params: {
           grant_type: "refresh_token",
           client_id: client.client_id,

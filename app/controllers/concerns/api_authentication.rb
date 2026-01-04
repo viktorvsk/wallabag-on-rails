@@ -13,12 +13,12 @@ module ApiAuthentication
 
     # Try to validate as JWT token first
     begin
-      payload = OAuthTokenService.validate_token(token)
+      payload = OauthTokenService.validate_token(token)
       if payload["type"] == "access"
         @current_user = User.find(payload["user_id"])
         return
       end
-    rescue OAuthTokenService::InvalidTokenError
+    rescue OauthTokenService::InvalidTokenError
       # Token is invalid or expired, fall through to default behavior
     rescue ActiveRecord::RecordNotFound
       # User not found, fall through to default behavior

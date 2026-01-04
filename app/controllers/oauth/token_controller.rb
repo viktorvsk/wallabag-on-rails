@@ -38,7 +38,7 @@ module Oauth
       validate_refresh_token_params
 
       refresh_token = params[:refresh_token]
-      payload = OAuthTokenService.validate_token(refresh_token)
+      payload = OauthTokenService.validate_token(refresh_token)
 
       unless payload["type"] == "refresh"
         return render_error("invalid_grant", "Invalid refresh token", :bad_request)
@@ -57,7 +57,7 @@ module Oauth
       end
 
       generate_token_response(user, client)
-    rescue OAuthTokenService::InvalidTokenError => e
+    rescue OauthTokenService::InvalidTokenError => e
       render_error("invalid_grant", e.message, :bad_request)
     rescue ActiveRecord::RecordNotFound
       render_error("invalid_grant", "User not found", :bad_request)
@@ -99,9 +99,9 @@ module Oauth
     end
 
     def generate_token_response(user, client)
-      access_token = OAuthTokenService.generate_access_token(user, client)
-      refresh_token = OAuthTokenService.generate_refresh_token(user, client)
-      expires_in = OAuthTokenService.access_token_expiry.to_i
+      access_token = OauthTokenService.generate_access_token(user, client)
+      refresh_token = OauthTokenService.generate_refresh_token(user, client)
+      expires_in = OauthTokenService.access_token_expiry.to_i
 
       render json: {
         access_token: access_token,

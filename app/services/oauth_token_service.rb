@@ -1,7 +1,7 @@
 require "jwt"
 require "securerandom"
 
-class OAuthTokenService
+class OauthTokenService
   ACCESS_TOKEN_EXPIRY = 1.hour
   REFRESH_TOKEN_EXPIRY = 7.days
 
