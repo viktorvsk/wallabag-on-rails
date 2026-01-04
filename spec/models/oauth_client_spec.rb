@@ -5,7 +5,7 @@ RSpec.describe OauthClient, type: :model do
     it "validates presence of client_id" do
       client = OauthClient.new(client_secret: "secret")
       # Skip the before_validation callback for this test
-      client.define_singleton_method(:generate_credentials) {}
+      client.define_singleton_method(:generate_credentials) { }
       expect(client).not_to be_valid
       expect(client.errors[:client_id]).to be_present
     end

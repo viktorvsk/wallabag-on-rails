@@ -17,17 +17,17 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  max_connections: <%= ENV.fetch("DB_POOL") { [ENV.fetch("RAILS_MAX_THREADS") { 3 }.to_i, ENV.fetch("JOB_THREADS") { 1 }.to_i * ENV.fetch("JOB_CONCURRENCY", 1).to_i].max + 3 } %>
 
 
 development:
   <<: *default
   host: localhost
   port: 5432
-  pool: 5
   password: password
   username: postgres
   database: memories_development
+  gssencmode: disable
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -63,10 +63,10 @@ test:
   <<: *default
   host: localhost
   port: 5432
-  pool: 5
   password: password
   username: postgres
   database: memories_test
+  gssencmode: disable
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
 # ever seen by anyone, they now have access to your database.

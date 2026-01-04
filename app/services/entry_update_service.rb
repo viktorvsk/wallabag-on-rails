@@ -9,7 +9,10 @@ class EntryUpdateService
     @entry.published_at = parse_datetime(@params[:published_at]) if @params[:published_at].present?
     @entry.save!
 
-    update_tags if @params[:tags].present?
+    if @params[:tags].present?
+      @entry.tags.clear
+      TagProcessingJob.perform_later(@entry.id, @params[:tags].split(","))
+    end
 
     @entry
   end
@@ -28,11 +31,6 @@ class EntryUpdateService
     attributes[:starred] = @params[:starred] == "1" if @params[:starred].present?
     attributes[:public] = @params[:public] == "1" if @params[:public].present?
     attributes
-  end
-
-  def update_tags
-    tag_labels = @params[:tags].split(",").map(&:strip)
-    @entry.tags = tag_labels.map { |label| Tag.find_or_create_by!(label: label) }
   end
 
   def parse_datetime(value)

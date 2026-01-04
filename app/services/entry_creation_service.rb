@@ -12,7 +12,9 @@ class EntryCreationService
     entry.published_at = parse_datetime(@params[:published_at]) if @params[:published_at].present?
     entry.save!
 
-    add_tags(entry) if @params[:tags].present?
+    if @params[:tags].present?
+      TagManagementService.add_tags_to_entry(entry, @params[:tags])
+    end
 
     entry
   end
@@ -32,14 +34,6 @@ class EntryCreationService
       starred: @params[:starred] == "1",
       public: @params[:public] == "1"
     }
-  end
-
-  def add_tags(entry)
-    tag_labels = @params[:tags].split(",").map(&:strip)
-    tag_labels.each do |label|
-      tag = Tag.find_or_create_by!(label: label)
-      EntryTag.find_or_create_by!(entry: entry, tag: tag)
-    end
   end
 
   def parse_datetime(value)

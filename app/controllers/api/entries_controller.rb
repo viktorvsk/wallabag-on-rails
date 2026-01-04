@@ -82,38 +82,26 @@ module Api
     def delete_list
       urls_data = JSON.parse(params[:urls])
       urls = urls_data.map { |item| item["url"] }
-      entries = current_user.entries.where(url: urls)
-      deleted_count = entries.count
-      entries.destroy_all
-      render json: { deleted: deleted_count }
+      job = BulkEntryDeletionJob.perform_later(current_user.id, urls)
+      render json: { job_id: job.job_id, status: "enqueued", message: "Deletion job queued" }
     end
 
     def create_list
       urls_data = JSON.parse(params[:urls])
-      created_entries = []
-
-      urls_data.each do |item|
-        entry = current_user.entries.create!(
-          url: item["url"],
-          title: item["title"],
-          content: item["content"]
-        )
-        created_entries << EntrySerializerService.serialize(entry, true)
-      end
-
-      render json: { created: created_entries.count, entries: created_entries }
+      job = BulkEntryCreationJob.perform_later(current_user.id, urls_data)
+      render json: { job_id: job.job_id, status: "enqueued", message: "Creation job queued", count: urls_data.count }
     end
 
     def delete_tags_list
       list_data = JSON.parse(params[:list])
-      deleted_count = TagManagementService.delete_tags_from_entries_list(current_user, list_data)
-      render json: { deleted: deleted_count }
+      job = BulkTagDeletionJob.perform_later(current_user.id, list_data)
+      render json: { job_id: job.job_id, status: "enqueued", message: "Tag deletion job queued" }
     end
 
     def add_tags_list
       list_data = JSON.parse(params[:list])
-      added_count = TagManagementService.add_tags_to_entries_list(current_user, list_data)
-      render json: { added: added_count }
+      job = BulkTagAdditionJob.perform_later(current_user.id, list_data)
+      render json: { job_id: job.job_id, status: "enqueued", message: "Tag addition job queued" }
     end
 
     def export

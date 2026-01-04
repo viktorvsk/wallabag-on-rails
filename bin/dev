@@ -1,2 +1,11 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+
+if system("which foreman > /dev/null 2>&1")
+  exec "foreman", "start", "-f", "Procfile.dev", *ARGV
+elsif system("which overmind > /dev/null 2>&1")
+  exec "overmind", "start", "-f", "Procfile.dev", *ARGV
+else
+  puts "Warning: foreman or overmind not found. Install with: gem install foreman"
+  puts "Falling back to rails server only..."
+  exec "./bin/rails", "server", *ARGV
+end

@@ -64,7 +64,7 @@ group :development, :test do
   # Faker for generating test data
   gem "faker"
 
-
+  gem "foreman"
 
   # Shoulda matchers for testing
   gem "shoulda-matchers"
