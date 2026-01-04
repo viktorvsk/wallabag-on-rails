@@ -20,7 +20,7 @@ gem "tailwindcss-rails"
 gem "jbuilder"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -51,6 +51,20 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # RSpec for testing
+  gem "rspec-rails"
+
+  # FactoryBot for test data
+  gem "factory_bot_rails"
+
+  # Faker for generating test data
+  gem "faker"
+
+
+
+  # Shoulda matchers for testing
+  gem "shoulda-matchers"
 end
 
 group :development do
@@ -63,3 +77,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# rswag for OpenAPI documentation
+gem "rswag"
+gem "rswag-api"

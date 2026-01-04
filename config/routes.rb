@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  mount Rswag::Api::Engine => "/api-docs"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -8,6 +9,49 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  namespace :api do
+    get "annotations/:entry", to: "annotations#index", constraints: { entry: /\d+/ }, as: :annotations_for_entry
+    post "annotations/:entry", to: "annotations#create", constraints: { entry: /\d+/ }
+    put "annotations/:annotation", to: "annotations#update", constraints: { annotation: /\w+/ }
+    delete "annotations/:annotation", to: "annotations#destroy", constraints: { annotation: /\w+/ }
+
+    get "config", to: "config#show"
+
+    resources :entries, only: [ :index, :create, :show, :update, :destroy ] do
+      member do
+        get "export/:format", to: "entries#export", constraints: { format: /xml|json|txt|csv|pdf|epub|mobi/ }
+        patch "reload", to: "entries#reload"
+        get "tags", to: "entries#tags"
+        post "tags", to: "entries#add_tags"
+        delete "tags/:tag", to: "entries#remove_tag", constraints: { tag: /\d+/ }
+      end
+      collection do
+        get "exists", to: "entries#exists"
+        delete "list", to: "entries#delete_list"
+        post "lists", to: "entries#create_list"
+        delete "tags/list", to: "entries#delete_tags_list"
+        post "tags/lists", to: "entries#add_tags_list"
+      end
+    end
+
+    get "search", to: "search#index"
+
+    delete "tag/label", to: "tags#delete_by_label"
+    resources :tags, only: [ :index, :destroy ] do
+      collection do
+        delete "label", to: "tags#delete_by_labels"
+      end
+    end
+
+    get "taggingrule/export", to: "tagging_rules#export"
+
+    get "user", to: "users#show"
+    put "user", to: "users#create"
+
+    get "version", to: "information#version"
+    get "info", to: "information#info"
+  end
 
   # Defines the root path route ("/")
   # root "posts#index"
