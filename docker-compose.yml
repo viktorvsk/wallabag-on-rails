@@ -1,4 +1,25 @@
 services:
+  traefik:
+    image: traefik:latest
+    container_name: memories-traefik
+    command:
+      - "--api.insecure=true"
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls=true"
+      - "--log.level=INFO"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8090:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
+
   postgres:
     image: postgres:17
     environment:
@@ -75,7 +96,17 @@ services:
       GRABY_WEB_HOST: graby-web:80
     command: ./bin/rails server -b 0.0.0.0 -p 3000
     ports:
-      - "3000:3000"
+      - 3000:3000
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web.rule=Host(`192.168.1.149`)"
+      - "traefik.http.routers.web.entrypoints=websecure"
+      - "traefik.http.routers.web.tls=true"
+      - "traefik.http.routers.web-redirect.rule=Host(`192.168.1.149`)"
+      - "traefik.http.routers.web-redirect.entrypoints=web"
+      - "traefik.http.routers.web-redirect.middlewares=web-to-websecure"
+      - "traefik.http.middlewares.web-to-websecure.redirectscheme.scheme=https"
+      - "traefik.http.services.web.loadbalancer.server.port=3000"
     depends_on:
       postgres:
         condition: service_healthy
