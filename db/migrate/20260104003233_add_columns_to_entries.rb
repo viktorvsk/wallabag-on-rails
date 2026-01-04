@@ -1,4 +1,4 @@
-class AddColumnsToEntries < ActiveRecord::Migration[8.2]
+class AddColumnsToEntries < ActiveRecord::Migration[8.1]
   def change
     add_reference :entries, :user, null: false, foreign_key: true
     add_column :entries, :url, :string, null: false

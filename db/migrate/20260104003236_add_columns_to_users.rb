@@ -1,4 +1,4 @@
-class AddColumnsToUsers < ActiveRecord::Migration[8.2]
+class AddColumnsToUsers < ActiveRecord::Migration[8.1]
   def change
     add_column :users, :username, :string, null: false
     add_column :users, :email, :string, null: false

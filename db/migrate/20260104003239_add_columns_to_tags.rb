@@ -1,4 +1,4 @@
-class AddColumnsToTags < ActiveRecord::Migration[8.2]
+class AddColumnsToTags < ActiveRecord::Migration[8.1]
   def change
     add_column :tags, :label, :string, null: false
 

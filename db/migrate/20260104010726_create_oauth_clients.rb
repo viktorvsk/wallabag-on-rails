@@ -1,4 +1,4 @@
-class CreateOauthClients < ActiveRecord::Migration[8.2]
+class CreateOauthClients < ActiveRecord::Migration[8.1]
   def change
     create_table :oauth_clients do |t|
       t.string :client_id

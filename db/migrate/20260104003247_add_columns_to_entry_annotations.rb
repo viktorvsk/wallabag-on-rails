@@ -1,4 +1,4 @@
-class AddColumnsToEntryAnnotations < ActiveRecord::Migration[8.2]
+class AddColumnsToEntryAnnotations < ActiveRecord::Migration[8.1]
   def change
     add_reference :entry_annotations, :entry, null: false, foreign_key: true
     add_reference :entry_annotations, :annotation, null: false, foreign_key: true

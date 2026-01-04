@@ -1,4 +1,4 @@
-class CreateTaggingRules < ActiveRecord::Migration[8.2]
+class CreateTaggingRules < ActiveRecord::Migration[8.1]
   def change
     create_table :tagging_rules do |t|
       t.timestamps
