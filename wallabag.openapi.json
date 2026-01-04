@@ -1,0 +1,1404 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "wallabag API documentation",
+    "description": "This is the API documentation of wallabag",
+    "version": "2.x"
+  },
+  "paths": {
+    "/api/annotations/{entry}": {
+      "get": {
+        "tags": [
+          "Annotations"
+        ],
+        "summary": "Retrieve annotations for an entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Annotations"
+        ],
+        "summary": "Creates a new annotation.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "ranges": {
+                    "description": "The range array for the annotation",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\w+"
+                    }
+                  },
+                  "quote": {
+                    "description": "The annotated text",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "text": {
+                    "description": "Content of annotation",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/annotations/{annotation}": {
+      "put": {
+        "tags": [
+          "Annotations"
+        ],
+        "summary": "Updates an annotation.",
+        "parameters": [
+          {
+            "name": "annotation",
+            "in": "path",
+            "description": "The annotation ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Annotations"
+        ],
+        "summary": "Removes an annotation.",
+        "parameters": [
+          {
+            "name": "annotation",
+            "in": "path",
+            "description": "The annotation ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "tags": [
+          "Config"
+        ],
+        "summary": "Retrieve configuration for current user.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/exists": {
+      "get": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Check if an entry exist by url.",
+        "description": "Return ID if entry(ies) exist (and if you give the return_id parameter).\nOtherwise it returns false.",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "query",
+            "description": "Set 1 if you want to retrieve ID in case entry(ies) exists, 0 by default",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "DEPRECATED, use hashed_url instead. An url",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "urls",
+            "in": "query",
+            "description": "DEPRECATED, use hashed_urls instead. An array of urls (?urls[]=http...&urls[]=http...)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hashed_url",
+            "in": "query",
+            "description": "Hashed url using SHA1 to check if it exists. A hashed url",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hashed_urls",
+            "in": "query",
+            "description": "An array of hashed urls using SHA1 to check if they exist. An array of hashed urls (?hashed_urls[]=xxx...&hashed_urls[]=xxx...)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries": {
+      "get": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Retrieve all entries. It could be filtered by many options.",
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "query",
+            "description": "filter by archived status. all entries by default.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "starred",
+            "in": "query",
+            "description": "filter by starred status. all entries by default",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "sort entries by date.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "created",
+              "enum": [
+                "created",
+                "updated",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "order of sort.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "what page you want.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "results per page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "a comma-seperated list of tags url encoded. Will returns entries that matches ALL tags.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "api,rest"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "The timestamp since when you want entries updated.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "public",
+            "in": "query",
+            "description": "filter by entries with a public link. all entries by default",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "description": "include content field if 'full'. 'full' by default for backward compatibility.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "full",
+              "enum": [
+                "metadata",
+                "full"
+              ]
+            }
+          },
+          {
+            "name": "domain_name",
+            "in": "query",
+            "description": "filter entries with the given domain name",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Create an entry.",
+        "description": "If you want to provide the HTML content (which means wallabag won't fetch it from the url), you must provide `content`, `title` & `url` fields **non-empty**.\nOtherwise, content will be fetched as normal from the url and values will be overwritten.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "description": "Url for the entry.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "http://www.test.com/article.html"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Optional, we'll get the title from the page.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "a comma-separated list of tags.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "tag1,tag2,tag3"
+            }
+          },
+          {
+            "name": "archive",
+            "in": "query",
+            "description": "entry already archived",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "starred",
+            "in": "query",
+            "description": "entry already starred",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "content",
+            "in": "query",
+            "description": "Content of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "Language of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "preview_picture",
+            "in": "query",
+            "description": "Preview picture of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "published_at",
+            "in": "query",
+            "description": "Published date of the entry",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "YYYY-MM-DDTHH:II:SS+TZ or a timestamp (integer)"
+            }
+          },
+          {
+            "name": "authors",
+            "in": "query",
+            "description": "Authors of the entry",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "Name Firstname,author2,author3"
+            }
+          },
+          {
+            "name": "public",
+            "in": "query",
+            "description": "will generate a public link for the entry",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "origin_url",
+            "in": "query",
+            "description": "Origin url for the entry (from where you found it).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "http://www.test.com/article.html"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/{entry}": {
+      "get": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Retrieve a single entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Delete permanently an entry.",
+        "parameters": [
+          {
+            "name": "expect",
+            "in": "query",
+            "description": "Only returns the id instead of the deleted entry's full entity if 'id' is specified.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "entry",
+              "enum": [
+                "id",
+                "entry"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Change several properties of an entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "a comma-separated list of tags.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "tag1,tag2,tag3"
+            }
+          },
+          {
+            "name": "archive",
+            "in": "query",
+            "description": "archived the entry.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "starred",
+            "in": "query",
+            "description": "starred the entry.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "content",
+            "in": "query",
+            "description": "Content of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "Language of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "preview_picture",
+            "in": "query",
+            "description": "Preview picture of the entry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "published_at",
+            "in": "query",
+            "description": "Published date of the entry",
+            "required": false,
+            "schema": {
+              "type": "datetime|integer",
+              "format": "YYYY-MM-DDTHH:II:SS+TZ or a timestamp"
+            }
+          },
+          {
+            "name": "authors",
+            "in": "query",
+            "description": "Authors of the entry",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "Name Firstname,author2,author3"
+            }
+          },
+          {
+            "name": "public",
+            "in": "query",
+            "description": "will generate a public link for the entry",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": "0",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "origin_url",
+            "in": "query",
+            "description": "Origin url for the entry (from where you found it).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "http://www.test.com/article.html"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/{entry}/export": {
+      "get": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Retrieve a single entry as a predefined format.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          },
+          {
+            "name": "_format",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xml",
+                "json",
+                "txt",
+                "csv",
+                "pdf",
+                "epub",
+                "mobi"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/list": {
+      "delete": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Handles an entries list and delete URL.",
+        "parameters": [
+          {
+            "name": "urls",
+            "in": "query",
+            "description": "Urls (as an array) to delete. A JSON array of urls [{'url': 'http://...'}, {'url': 'http://...'}]",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/lists": {
+      "post": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Handles an entries list and create URL.",
+        "parameters": [
+          {
+            "name": "urls",
+            "in": "query",
+            "description": "Urls (as an array) to create. A JSON array of urls [{'url': 'http://...'}, {'url': 'http://...'}]",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/{entry}/reload": {
+      "patch": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Reload an entry.",
+        "description": "An empty response with HTTP Status 304 will be send if we weren't able to update the content (because it hasn't changed or we got an error).",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/{entry}/tags": {
+      "get": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Retrieve all tags for an entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Add one or more tags to an entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "a comma-separated list of tags.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "tag1,tag2,tag3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/{entry}/tags/{tag}": {
+      "delete": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Permanently remove one tag for an entry.",
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "description": "The entry ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "path",
+            "description": "The tag ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/tags/list": {
+      "delete": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Handles an entries list delete tags from them.",
+        "parameters": [
+          {
+            "name": "list",
+            "in": "query",
+            "description": "Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/entries/tags/lists": {
+      "post": {
+        "tags": [
+          "Entries"
+        ],
+        "summary": "Handles an entries list and add tags to them.",
+        "parameters": [
+          {
+            "name": "list",
+            "in": "query",
+            "description": "Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/search": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Search all entries by term.",
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "description": "Any query term",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "what page you want.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "results per page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Retrieve all tags.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/tag/label": {
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Permanently remove one tag from every entry by passing the Tag label.",
+        "parameters": [
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Tag as a string",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/tags/label": {
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Permanently remove some tags from every entry.",
+        "parameters": [
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Tags as strings (comma splitted)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "tag1,tag2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/tags/{tag}": {
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Permanently remove one tag from every entry by passing the Tag ID.",
+        "parameters": [
+          {
+            "name": "tag",
+            "in": "path",
+            "description": "The tag",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "pattern": "\\w+"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/taggingrule/export": {
+      "get": {
+        "tags": [
+          "TaggingRule"
+        ],
+        "summary": "Export all tagging rules as a json file.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful"
+          }
+        }
+      }
+    },
+    "/api/user": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Retrieve current logged in user informations.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Register an user and create a client.",
+        "operationId": "put_api_put_user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "username",
+                  "password",
+                  "email"
+                ],
+                "properties": {
+                  "username": {
+                    "description": "The user's username",
+                    "type": "string",
+                    "example": "wallabag"
+                  },
+                  "password": {
+                    "description": "The user's password",
+                    "type": "string",
+                    "example": "hidden_value"
+                  },
+                  "email": {
+                    "description": "The user's email",
+                    "type": "string",
+                    "example": "wallabag@wallabag.io"
+                  },
+                  "client_name": {
+                    "description": "The client name (to be used by your app)",
+                    "type": "string",
+                    "example": "Fancy App"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returned when successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User2"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Server doesn't allow registrations"
+          },
+          "400": {
+            "description": "Request is incorrectly formatted"
+          }
+        }
+      }
+    },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Retrieve version number.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Version number of the application.",
+                  "type": "string"
+                },
+                "example": "2.5.2"
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/info": {
+      "get": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Retrieve information about the running wallabag application.",
+        "responses": {
+          "200": {
+            "description": "Returned when successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "User": {
+        "properties": {
+          "id": {
+            "description": "The unique numeric id of the user",
+            "type": "int",
+            "example": 12
+          },
+          "username": {
+            "description": "The unique username of the user",
+            "type": "string",
+            "example": "wallabag"
+          },
+          "email": {
+            "description": "E-mail address of the user",
+            "type": "string",
+            "example": "wallabag@wallabag.io"
+          },
+          "name": {
+            "description": "The personal Name of the user",
+            "type": "string",
+            "example": "Walla Baggger"
+          },
+          "created_at": {
+            "description": "Creation date of the user account. (In ISO 8601 format)",
+            "type": "string",
+            "example": "2023-06-27T19:25:44+0000"
+          },
+          "updated_at": {
+            "description": "Update date of the user account. (In ISO 8601 format)",
+            "type": "string",
+            "example": "2023-06-27T19:37:30+0000"
+          }
+        },
+        "type": "object"
+      },
+      "User2": {
+        "properties": {
+          "id": {
+            "description": "The unique numeric id of the user",
+            "type": "int",
+            "example": 12
+          },
+          "username": {
+            "description": "The unique username of the user",
+            "type": "string",
+            "example": "wallabag"
+          },
+          "email": {
+            "description": "E-mail address of the user",
+            "type": "string",
+            "example": "wallabag@wallabag.io"
+          },
+          "name": {
+            "description": "The personal Name of the user",
+            "type": "string",
+            "example": "Walla Baggger"
+          },
+          "created_at": {
+            "description": "Creation date of the user account. (In ISO 8601 format)",
+            "type": "string",
+            "example": "2023-06-27T19:25:44+0000"
+          },
+          "updated_at": {
+            "description": "Update date of the user account. (In ISO 8601 format)",
+            "type": "string",
+            "example": "2023-06-27T19:37:30+0000"
+          },
+          "default_client": {
+            "$ref": "#/components/schemas/Client"
+          }
+        },
+        "type": "object"
+      },
+      "ApplicationInfo": {
+        "properties": {
+          "appname": {
+            "description": "Name of the application.",
+            "type": "string",
+            "example": "wallabag"
+          },
+          "version": {
+            "description": "Version number of the application.",
+            "type": "string",
+            "example": "2.5.2"
+          },
+          "allowed_registration": {
+            "description": "Indicates whether registration is allowed. See PUT /api/user.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "Client": {
+        "properties": {
+          "client_secret": {
+            "description": "Client secret used for authorization",
+            "type": "string",
+            "example": "2lmubx2m9vy80ss8c4wwcsg8ok44s88ocwcc8wo0w884oc8440"
+          },
+          "client_id": {
+            "description": "Client secret used for authorization",
+            "type": "string",
+            "example": "3_1lpybsn0od40css4w4ko8gsc8cwwskggs8kgg448ko0owo4c84"
+          },
+          "name": {
+            "description": "Name of the API client",
+            "type": "string",
+            "example": "Default Client"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Value: Bearer {jwt}",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Annotations",
+      "description": "Annotations"
+    },
+    {
+      "name": "Config",
+      "description": "Config"
+    },
+    {
+      "name": "Entries",
+      "description": "Entries"
+    },
+    {
+      "name": "Search",
+      "description": "Search"
+    },
+    {
+      "name": "Tags",
+      "description": "Tags"
+    },
+    {
+      "name": "TaggingRule",
+      "description": "TaggingRule"
+    },
+    {
+      "name": "User",
+      "description": "User"
+    },
+    {
+      "name": "Information",
+      "description": "Information"
+    }
+  ]
+}
