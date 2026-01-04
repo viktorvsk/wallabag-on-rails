@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_01_04_003250) do
+ActiveRecord::Schema[8.2].define(version: 2026_01_04_010726) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -70,6 +70,17 @@ ActiveRecord::Schema[8.2].define(version: 2026_01_04_003250) do
     t.index ["tag_id"], name: "index_entry_tags_on_tag_id"
   end
 
+  create_table "oauth_clients", force: :cascade do |t|
+    t.string "client_id"
+    t.string "client_secret"
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["client_id"], name: "index_oauth_clients_on_client_id", unique: true
+    t.index ["user_id"], name: "index_oauth_clients_on_user_id"
+  end
+
   create_table "tagging_rules", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "rule"
@@ -101,5 +112,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_01_04_003250) do
   add_foreign_key "entry_annotations", "entries"
   add_foreign_key "entry_tags", "entries"
   add_foreign_key "entry_tags", "tags"
+  add_foreign_key "oauth_clients", "users"
   add_foreign_key "tagging_rules", "users"
 end

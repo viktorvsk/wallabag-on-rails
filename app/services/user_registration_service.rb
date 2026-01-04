@@ -13,14 +13,16 @@ class UserRegistrationService
       name: @params[:username]
     )
 
-    client_id = SecureRandom.hex(16)
-    client_secret = SecureRandom.hex(32)
+    oauth_client = OauthClient.create!(
+      user: user,
+      name: @params[:client_name] || "Default Client"
+    )
 
     {
       user: user,
-      client_id: client_id,
-      client_secret: client_secret,
-      client_name: @params[:client_name] || "Default Client"
+      client_id: oauth_client.client_id,
+      client_secret: oauth_client.client_secret,
+      client_name: oauth_client.name
     }
   end
 end

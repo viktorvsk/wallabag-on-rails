@@ -1,6 +1,66 @@
 require "swagger_helper"
 
 RSpec.describe "Wallabag API", type: :request do
+  path "/oauth/v2/token" do
+    post "Get OAuth2 Token" do
+      tags "OAuth"
+      consumes "application/x-www-form-urlencoded"
+      produces "application/json"
+      security []
+
+      parameter name: :grant_type, in: :formData, type: :string, required: true,
+                enum: [ "password", "refresh_token" ],
+                description: "Grant type"
+      parameter name: :client_id, in: :formData, type: :string, required: true,
+                description: "Client ID"
+      parameter name: :client_secret, in: :formData, type: :string, required: true,
+                description: "Client secret"
+      parameter name: :username, in: :formData, type: :string, required: false,
+                description: "Username (required for password grant)"
+      parameter name: :password, in: :formData, type: :string, required: false,
+                description: "Password (required for password grant)"
+      parameter name: :refresh_token, in: :formData, type: :string, required: false,
+                description: "Refresh token (required for refresh_token grant)"
+
+      response "200", "Token response" do
+        let(:user) { create(:user, username: "testuser", password: "password123") }
+        let(:client) { create(:oauth_client, user: user) }
+        let(:grant_type) { "password" }
+        let(:client_id) { client.client_id }
+        let(:client_secret) { client.client_secret }
+        let(:username) { "testuser" }
+        let(:password) { "password123" }
+        let(:refresh_token) { nil }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data["access_token"]).to be_present
+          expect(data["refresh_token"]).to be_present
+          expect(data["token_type"]).to eq("Bearer")
+          expect(data["expires_in"]).to be_present
+        end
+      end
+
+      response "200", "Refresh token response" do
+        let(:user) { create(:user) }
+        let(:client) { create(:oauth_client, user: user) }
+        let(:refresh_token_value) { OAuthTokenService.generate_refresh_token(user, client) }
+        let(:grant_type) { "refresh_token" }
+        let(:client_id) { client.client_id }
+        let(:client_secret) { client.client_secret }
+        let(:username) { nil }
+        let(:password) { nil }
+        let(:refresh_token) { refresh_token_value }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data["access_token"]).to be_present
+          expect(data["token_type"]).to eq("Bearer")
+        end
+      end
+    end
+  end
+
   path "/api/info" do
     get "Retrieve information about the running wallabag application" do
       tags "Information"
