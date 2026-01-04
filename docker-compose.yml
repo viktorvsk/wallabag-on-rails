@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_USER: postgres
+      POSTGRES_DB: memories_development
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata17:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  graby-web:
+    image: ghcr.io/viktorvsk/graby-web:main-bd18d8c
+    ports:
+      - "8080:80"
+    environment:
+      - DISPLAY_ERROR_DETAILS=false
+    volumes:
+      - graby-web-public:/var/www/html/public:ro
+      - graby-web-src:/var/www/html/src:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  setup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: memories-setup
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@postgres:5432/memories_development
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: memories_development
+    command: ./bin/setup --skip-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: memories-web
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@postgres:5432/memories_development
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: memories_development
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:-}
+    command: ./bin/rails server -b 0.0.0.0 -p 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+
+  jobs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: memories-jobs
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@postgres:5432/memories_development
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: memories_development
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:-}
+    command: ./bin/jobs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+
+volumes:
+  pgdata17:
+  graby-web-public:
+  graby-web-src:
+  bundle_cache:
+
