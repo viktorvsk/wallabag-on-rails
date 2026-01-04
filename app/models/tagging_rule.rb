@@ -1,0 +1,2 @@
+class TaggingRule < ApplicationRecord
+end

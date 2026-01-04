@@ -1,0 +1,2 @@
+class EntryAnnotation < ApplicationRecord
+end
