@@ -72,6 +72,7 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: memories_development
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:-}
+      GRABY_WEB_HOST: graby-web:80
     command: ./bin/rails server -b 0.0.0.0 -p 3000
     ports:
       - "3000:3000"
@@ -101,6 +102,7 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: memories_development
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:-}
+      GRABY_WEB_HOST: graby-web:80
     command: ./bin/jobs
     depends_on:
       postgres:

@@ -71,6 +71,9 @@ group :development, :test do
 
   # Shoulda matchers for testing
   gem "shoulda-matchers"
+
+  # WebMock for HTTP request stubbing in tests
+  gem "webmock"
 end
 
 group :development do

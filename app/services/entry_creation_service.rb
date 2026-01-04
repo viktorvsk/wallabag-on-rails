@@ -16,6 +16,10 @@ class EntryCreationService
       TagManagementService.add_tags_to_entry(entry, @params[:tags])
     end
 
+    if entry.content.blank?
+      EntryEnrichmentJob.perform_later(entry.id)
+    end
+
     entry
   end
 
