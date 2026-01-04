@@ -9,8 +9,8 @@ class Entry < ApplicationRecord
   has_many :entry_annotations, dependent: :destroy
   has_many :annotations, through: :entry_annotations
 
-  validates :url, presence: true, uniqueness: true
-  validates :hashed_url, uniqueness: true, allow_nil: true
+  validates :url, presence: true, uniqueness: { scope: :user_id }
+  validates :hashed_url, uniqueness: { scope: :user_id }, allow_nil: true
 
   before_validation :set_hashed_url, if: :url_changed?
   before_create :generate_public_uid, if: -> { public? && public_uid.blank? }

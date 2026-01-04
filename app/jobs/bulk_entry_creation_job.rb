@@ -6,11 +6,15 @@ class BulkEntryCreationJob < ApplicationJob
     return unless user
 
     entries_data.each do |item|
-      user.entries.create!(
-        url: item["url"],
-        title: item["title"],
-        content: item["content"]
-      )
+      entry = user.entries.find_or_initialize_by(url: item["url"])
+
+      if entry.new_record?
+        entry.assign_attributes(
+          title: item["title"],
+          content: item["content"]
+        )
+        entry.save!
+      end
     end
   end
 end

@@ -8,9 +8,16 @@ class EntryCreationService
   end
 
   def call
-    entry = @user.entries.build(entry_attributes)
-    entry.published_at = parse_datetime(@params[:published_at]) if @params[:published_at].present?
-    entry.save!
+    entry = @user.entries.find_or_initialize_by(url: @params[:url])
+
+    if entry.new_record?
+      entry.assign_attributes(entry_attributes.except(:url))
+      entry.published_at = parse_datetime(@params[:published_at]) if @params[:published_at].present?
+      entry.save!
+    else
+      entry.published_at = parse_datetime(@params[:published_at]) if @params[:published_at].present? && entry.published_at.blank?
+      entry.save! if entry.changed?
+    end
 
     if @params[:tags].present?
       TagManagementService.add_tags_to_entry(entry, @params[:tags])
