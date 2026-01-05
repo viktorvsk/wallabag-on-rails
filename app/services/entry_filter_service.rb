@@ -18,6 +18,8 @@ class EntryFilterService
     case @params[:status]
     when "starred"
       entries = entries.starred
+    when "unstarred"
+      entries = entries.unstarred
     when "archived"
       entries = entries.archived
     when "unarchived"

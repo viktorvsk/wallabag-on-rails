@@ -24,8 +24,9 @@
         <%= f.select :status, [
           ["All", ""],
           ["Starred", "starred"],
+          ["No Star", "unstarred"],
           ["Archived", "archived"],
-          ["Unarchived", "unarchived"]
+          ["Unarchived", "unarchived"],
         ], { selected: params[:status] || "" }, { class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500", data: { action: "change->filter#updateStatus" } } %>
       </div>
 
