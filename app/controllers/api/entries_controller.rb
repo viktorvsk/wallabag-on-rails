@@ -130,20 +130,28 @@ module Api
 
     def tags
       entry = current_user.entries.find(params[:id])
+
       render json: entry.tags.map { |tag| { id: tag.id, label: tag.label, slug: tag.label.parameterize } }
     end
 
     def add_tags
       entry = current_user.entries.find(params[:id])
       TagManagementService.add_tags_to_entry(entry, params[:tags])
-      render json: entry.tags.map { |tag| { id: tag.id, label: tag.label, slug: tag.label.parameterize } }
+
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to entry_path(entry) }
+      end
     end
 
     def remove_tag
       entry = current_user.entries.find(params[:id])
-      tag = Tag.find(params[:tag])
+      tag = Tag.find(params[:tag_id])
       TagManagementService.remove_tag_from_entry(entry, tag)
-      render json: { success: true }
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to entry_path(@entry) }
+      end
     end
 
     private

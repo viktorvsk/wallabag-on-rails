@@ -157,7 +157,7 @@ RSpec.describe "Api::EntriesController", type: :request do
         tags: "newtag1,newtag2"
       }, headers: auth_headers
 
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:redirect)
       entry.reload
       expect(entry.tags.pluck(:label)).to include("newtag1", "newtag2")
     end

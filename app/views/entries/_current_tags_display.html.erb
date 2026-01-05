@@ -1,0 +1,7 @@
+<div id="current_tags_display_<%= entry.id %>" class="flex flex-wrap gap-2 flex-1">
+  <% entry.tags.each do |tag| %>
+    <%= link_to entries_path(tags: tag.label), class: "px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors" do %>
+      <%= tag.label %>
+    <% end %>
+  <% end %>
+</div>

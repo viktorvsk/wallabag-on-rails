@@ -8,7 +8,7 @@
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
     </svg>
-    <%= entry.tags.any? ? "#{entry.tags.count} tag#{'s' if entry.tags.count > 1}" : "Add tags" %>
+    <%= render "tags_button_text", count: entry.tags.count, entry_id: entry.id %>
   </button>
 
   <div
@@ -70,21 +70,7 @@
     <% end %>
 
     <% if entry.tags.any? %>
-      <div class="mt-3">
-        <label class="block text-xs font-medium text-gray-700 mb-2">Current tags:</label>
-        <div class="flex flex-wrap gap-2">
-          <% entry.tags.each do |tag| %>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 rounded-lg">
-              <%= tag.label %>
-              <%= button_to remove_tag_entry_path(entry, tag_id: tag.id), method: :delete, class: "ml-1 text-blue-500 hover:text-blue-700", data: { turbo: true, remote: true }, aria: { label: "Remove tag" } do %>
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              <% end %>
-            </span>
-          <% end %>
-        </div>
-      </div>
+      <%= render "current_tags", entry: entry %>
     <% end %>
   </div>
 </div>
