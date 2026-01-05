@@ -15,6 +15,37 @@
 
     <%= render "filters" %>
 
+    <div data-controller="bulk-actions" class="mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              data-action="change->bulk-actions#toggleAll"
+              data-bulk-actions-target="selectAll"
+              class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            >
+            <span class="text-sm text-gray-700">Select all</span>
+          </label>
+          <span data-bulk-actions-target="count" class="text-sm text-gray-600">0 selected</span>
+        </div>
+
+        <div data-bulk-actions-target="actions" class="hidden flex items-center gap-2">
+          <%= form_with url: bulk_tags_entries_path, method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+            <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "entryIds" } %>
+            <%= f.text_field :tags, placeholder: "Add tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
+            <%= f.submit "Add Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
+          <% end %>
+
+          <%= form_with url: bulk_tags_entries_path, method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+            <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "removeEntryIds" } %>
+            <%= f.text_field :tags, placeholder: "Remove tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
+            <%= f.submit "Remove Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
     <div class="flex items-center justify-between mb-4">
       <p class="text-sm text-gray-600">
         Showing <span class="font-medium"><%= [(@page - 1) * @per_page + 1, @total].min %></span> to

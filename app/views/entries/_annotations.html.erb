@@ -1,0 +1,104 @@
+<div data-controller="annotation-manager" data-annotation-manager-entry-id-value="<%= entry.id %>" class="mt-8">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold text-gray-900">Annotations</h2>
+    <button
+      type="button"
+      data-action="click->annotation-manager#showForm"
+      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Add Annotation
+    </button>
+  </div>
+
+  <div
+    id="annotation_form_<%= entry.id %>"
+    data-annotation-manager-target="formPanel"
+    class="hidden mb-6 bg-white rounded-xl border border-gray-200 p-6"
+  >
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">New Annotation</h3>
+    <%= form_with url: create_annotation_entry_path(entry), method: :post, data: { annotation_manager_target: "form", turbo: true }, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :text, "Annotation Text", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= f.text_area :text, rows: 4, placeholder: "Enter your annotation...", class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500", required: true, data: { annotation_manager_target: "textInput" } %>
+      </div>
+
+      <div>
+        <%= f.label :quote, "Quoted Text (optional)", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= f.text_area :quote, rows: 2, placeholder: "Text being annotated...", class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500", data: { annotation_manager_target: "quoteInput" } %>
+      </div>
+
+      <div class="flex gap-2">
+        <%= f.submit "Create Annotation", class: "px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" %>
+        <button
+          type="button"
+          data-action="click->annotation-manager#hideForm"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    <% end %>
+  </div>
+
+  <div id="annotations_list_<%= entry.id %>" data-annotation-manager-target="list">
+    <% if annotations.any? %>
+      <div class="space-y-4">
+        <% annotations.each do |annotation| %>
+          <div id="annotation_<%= annotation.id %>" class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1">
+                <% if annotation.quote.present? && annotation.quote.is_a?(Array) && annotation.quote.any? %>
+                  <div class="mb-3 p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+                    <p class="text-sm text-gray-700 italic">
+                      "<%= annotation.quote.join(" ") %>"
+                    </p>
+                  </div>
+                <% end %>
+
+                <div class="text-sm text-gray-700 whitespace-pre-wrap">
+                  <% if annotation.text.is_a?(Array) %>
+                    <%= annotation.text.join("\n") %>
+                  <% else %>
+                    <%= annotation.text %>
+                  <% end %>
+                </div>
+
+                <div class="mt-3 text-xs text-gray-500">
+                  Created <%= time_ago_in_words(annotation.created_at) %> ago
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-action="click->annotation-manager#edit"
+                  data-annotation-id="<%= annotation.id %>"
+                  class="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label="Edit annotation"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+
+                <%= button_to destroy_annotation_entry_path(entry, annotation_id: annotation.id), method: :delete, class: "p-2 text-red-400 hover:text-red-600 transition-colors", data: { turbo: true }, aria: { label: "Delete annotation" } do %>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-xl border border-gray-200 p-8 text-center">
+        <p class="text-gray-500">No annotations yet. Add your first annotation above.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+

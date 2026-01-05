@@ -27,7 +27,7 @@ Rails.application.routes.draw do
         patch "reload", to: "entries#reload"
         get "tags", to: "entries#tags"
         post "tags", to: "entries#add_tags"
-        delete "tags/:tag", to: "entries#remove_tag", constraints: { tag: /\d+/ }
+        delete "tags/:tag_id", to: "entries#remove_tag", constraints: { tag_id: /\d+/ }
       end
       collection do
         get "exists", to: "entries#exists"
@@ -60,7 +60,19 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
 
-  resources :entries, only: [ :index, :show, :update, :destroy ]
+  resources :entries, only: [ :index, :show, :update, :destroy ] do
+    member do
+      post "tags", to: "entries#add_tags", as: :add_tags
+      delete "tags/:tag_id", to: "entries#remove_tag", as: :remove_tag
+      post "annotations", to: "entries#create_annotation", as: :create_annotation
+      patch "annotations/:annotation_id", to: "entries#update_annotation", as: :update_annotation
+      delete "annotations/:annotation_id", to: "entries#destroy_annotation", as: :destroy_annotation
+    end
+    collection do
+      post "bulk_tags", to: "entries#bulk_add_tags"
+      delete "bulk_tags", to: "entries#bulk_remove_tags"
+    end
+  end
 
   root "entries#index"
 end
