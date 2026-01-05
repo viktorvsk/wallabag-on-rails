@@ -6,7 +6,7 @@ class EntrySerializerService
       user_name: entry.user.username,
       user_email: entry.user.email,
       user_id: entry.user_id,
-      tags: entry.tags.map { |tag| tag.label },
+      tags: entry.tags.select { |tag| tag.label.present? }.map { |tag| { id: tag.id, label: tag.label, slug: "t:#{tag.label.parameterize}" } },
       is_public: entry.public,
       id: entry.id,
       uid: entry.public_uid,
@@ -38,10 +38,6 @@ class EntrySerializerService
         href: "/api/entries/#{entry.id}"
       }
     }
-
-    if entry.tags.any?
-      data[:_links][:tags] = entry.tags.map { |tag| { id: tag.id, label: tag.label, slug: tag.label.parameterize } }
-    end
 
     data
   end
