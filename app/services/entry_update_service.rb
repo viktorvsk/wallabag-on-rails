@@ -27,6 +27,7 @@ class EntryUpdateService
     attributes[:preview_picture] = @params[:preview_picture] if @params[:preview_picture].present?
     attributes[:authors] = @params[:authors] if @params[:authors].present?
     attributes[:origin_url] = @params[:origin_url] if @params[:origin_url].present?
+    attributes[:url] = @params[:url] if @params[:url].present?
     attributes[:archived] = @params[:archive] == "1" if @params[:archive].present?
     attributes[:starred] = @params[:starred] == "1" if @params[:starred].present?
     attributes[:public] = @params[:public] == "1" if @params[:public].present?
