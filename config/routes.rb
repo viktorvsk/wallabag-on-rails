@@ -71,6 +71,7 @@ Rails.application.routes.draw do
     collection do
       post "bulk_tags", to: "entries#bulk_add_tags"
       delete "bulk_tags", to: "entries#bulk_remove_tags"
+      post "import", to: "entries#import"
     end
   end
 

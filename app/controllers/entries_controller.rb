@@ -1,3 +1,5 @@
+require "json"
+
 class EntriesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_entry, only: [ :show, :update, :destroy, :add_tags, :remove_tag, :create_annotation, :update_annotation, :destroy_annotation ]
@@ -152,9 +154,93 @@ class EntriesController < ApplicationController
     end
   end
 
+  def import
+    unless params[:file].present?
+      respond_to do |format|
+        format.json { render json: { error: "No file provided" }, status: :bad_request }
+        format.html { redirect_to entries_path, alert: "No file provided" }
+      end
+      return
+    end
+
+    file_content = params[:file].read
+    params[:file].rewind
+
+    begin
+      entries_data = JSON.parse(file_content)
+    rescue JSON::ParserError => e
+      Rails.logger.error("JSON parse error: #{e.message}")
+      respond_to do |format|
+        format.json { render json: { error: "Invalid JSON file: #{e.message}" }, status: :bad_request }
+        format.html { redirect_to entries_path, alert: "Invalid JSON file" }
+      end
+      return
+    end
+
+    unless entries_data.is_a?(Array)
+      respond_to do |format|
+        format.json { render json: { error: "JSON file must contain an array of entries" }, status: :bad_request }
+        format.html { redirect_to entries_path, alert: "JSON file must contain an array of entries" }
+      end
+      return
+    end
+
+    valid_count = 0
+    invalid_count = 0
+    invalid_entries = []
+
+    entries_data.each_with_index do |entry_data, index|
+      if valid_entry?(entry_data)
+        EntryImportJob.perform_later(current_user.id, entry_data)
+        valid_count += 1
+      else
+        invalid_count += 1
+        invalid_entries << { index: index + 1, entry: entry_data, errors: validate_entry_errors(entry_data) }
+        Rails.logger.warn("Invalid entry at index #{index + 1}: #{validate_entry_errors(entry_data).join(', ')}")
+      end
+    end
+
+    respond_to do |format|
+      format.json do
+        render json: {
+          valid_count: valid_count,
+          invalid_count: invalid_count,
+          message: invalid_count > 0 ? "Imported #{valid_count} entries. #{invalid_count} entries were invalid." : "Successfully imported #{valid_count} entries."
+        }
+      end
+      format.html { redirect_to entries_path, notice: invalid_count > 0 ? "Imported #{valid_count} entries. #{invalid_count} entries were invalid." : "Successfully imported #{valid_count} entries." }
+    end
+  end
+
   private
 
   def set_entry
     @entry = current_user.entries.find(params[:id])
+  end
+
+  def valid_entry?(entry_data)
+    return false unless entry_data.is_a?(Hash)
+
+    content = entry_data["content"] || entry_data[:content]
+    url = entry_data["url"] || entry_data["given_url"] || entry_data[:url] || entry_data[:given_url]
+
+    content.present? && content.to_s.strip.present? && url.present? && url.to_s.strip.present?
+  end
+
+  def validate_entry_errors(entry_data)
+    errors = []
+
+    unless entry_data.is_a?(Hash)
+      errors << "Entry must be a hash/object"
+      return errors
+    end
+
+    content = entry_data["content"] || entry_data[:content]
+    url = entry_data["url"] || entry_data["given_url"] || entry_data[:url] || entry_data[:given_url]
+
+    errors << "Content field is required and cannot be empty" if content.blank? || content.to_s.strip.empty?
+    errors << "URL field is required" if url.blank? || url.to_s.strip.empty?
+
+    errors
   end
 end
