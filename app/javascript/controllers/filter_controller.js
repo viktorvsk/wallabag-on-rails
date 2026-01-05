@@ -18,7 +18,6 @@ export default class extends Controller {
       }
     })
     this.pageTarget.value = 1
-    form.submit()
   }
 
   updateStatus(event) {
