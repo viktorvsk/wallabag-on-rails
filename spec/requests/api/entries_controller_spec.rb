@@ -225,9 +225,9 @@ RSpec.describe "Api::EntriesController", type: :request do
 
   describe "POST /api/entries/:id/tags" do
     it "adds tags to entry and returns JSON" do
-      post "/api/entries/#{entry.id}/tags", params: {
+      post "/api/entries/#{entry.id}/tags.json", params: {
         tags: "newtag1,newtag2"
-      }, headers: auth_headers.merge("Content-Type" => "application/json")
+      }.to_json, headers: auth_headers.merge("Content-Type" => "application/json")
 
       expect(response).to have_http_status(:success)
       json = json_response
