@@ -58,7 +58,7 @@
   </div>
 <% end %>
 
-<%= turbo_stream.update "annotation_form_#{@entry.id}" do %>
+<%= turbo_stream.replace "annotation_form_#{@entry.id}" do %>
   <div id="annotation_form_<%= @entry.id %>" data-annotation-manager-target="formPanel" class="hidden mb-6 bg-white rounded-xl border border-gray-200 p-6">
     <h3 class="text-lg font-semibold text-gray-900 mb-4">New Annotation</h3>
     <%= form_with url: create_annotation_entry_path(@entry), method: :post, data: { annotation_manager_target: "form", turbo: true }, class: "space-y-4" do |f| %>
@@ -73,7 +73,7 @@
       </div>
 
       <div class="flex gap-2">
-        <%= f.submit "Create Annotation", class: "px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" %>
+        <%= f.submit "Create Annotation", class: "px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors", data: { turbo_submits_with: "Creating..." } %>
         <button
           type="button"
           data-action="click->annotation-manager#hideForm"
