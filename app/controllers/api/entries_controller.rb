@@ -7,13 +7,28 @@ module Api
 
       page = params[:page]&.to_i || 1
       per_page = params[:perPage]&.to_i || 30
+      per_page = [ [ per_page, 1 ].max, 100 ].min
+
       total = entries.count
-      entries = entries.offset((page - 1) * per_page).limit(per_page)
+      pages = total > 0 ? (total.to_f / per_page).ceil : 1
+
+      if page < 1
+        page = 1
+      elsif page > pages && pages > 0
+        render json: {
+          type: "https://tools.ietf.org/html/rfc2616#section-10",
+          title: "An error occurred",
+          status: 404,
+          detail: "Not Found"
+        }, status: :not_found
+        return
+      end
+
+      entries = entries.includes(:tags).offset((page - 1) * per_page).limit(per_page)
 
       detail = params[:detail] || "full"
       include_content = detail == "full"
 
-      pages = per_page > 0 ? (total.to_f / per_page).ceil : 1
       render json: {
         page: page,
         limit: per_page,
@@ -124,8 +139,10 @@ module Api
     end
 
     def reload
-      current_user.entries.find(params[:id])
-      head :not_modified
+      entry = current_user.entries.find(params[:id])
+
+
+      render json: EntrySerializerService.serialize(entry)
     end
 
     def tags
@@ -139,6 +156,7 @@ module Api
       TagManagementService.add_tags_to_entry(entry, params[:tags])
 
       respond_to do |format|
+        format.json { render json: entry.reload.tags.map { |tag| { id: tag.id, label: tag.label, slug: tag.label.parameterize } } }
         format.turbo_stream
         format.html { redirect_to entry_path(entry) }
       end
@@ -149,8 +167,9 @@ module Api
       tag = Tag.find(params[:tag_id])
       TagManagementService.remove_tag_from_entry(entry, tag)
       respond_to do |format|
+        format.json { render json: entry.reload.tags.map { |tag| { id: tag.id, label: tag.label, slug: tag.label.parameterize } } }
         format.turbo_stream
-        format.html { redirect_to entry_path(@entry) }
+        format.html { redirect_to entry_path(entry) }
       end
     end
 
@@ -159,11 +178,10 @@ module Api
     def build_pagination_links(current_page, total_pages, query_params)
       base_url = request.base_url
       path = "/api/entries"
-      query_string = build_query_string(query_params)
 
       links = {
         self: {
-          href: "#{base_url}#{path}#{query_string}"
+          href: "#{base_url}#{path}#{build_query_string(query_params, page: current_page)}"
         },
         first: {
           href: "#{base_url}#{path}#{build_query_string(query_params, page: 1)}"

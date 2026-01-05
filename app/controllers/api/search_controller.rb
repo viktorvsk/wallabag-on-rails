@@ -4,14 +4,28 @@ module Api
       term = params[:term]
       page = params[:page]&.to_i || 1
       per_page = params[:perPage]&.to_i || 30
+      per_page = [ [ per_page, 1 ].max, 100 ].min
 
       entries = current_user.entries
       entries = entries.where("title ILIKE ? OR content ILIKE ?", "%#{term}%", "%#{term}%") if term.present?
 
       total = entries.count
-      entries = entries.offset((page - 1) * per_page).limit(per_page)
+      pages = total > 0 ? (total.to_f / per_page).ceil : 1
 
-      pages = per_page > 0 ? (total.to_f / per_page).ceil : 1
+      if page < 1
+        page = 1
+      elsif page > pages && pages > 0
+        render json: {
+          type: "https://tools.ietf.org/html/rfc2616#section-10",
+          title: "An error occurred",
+          status: 404,
+          detail: "Not Found"
+        }, status: :not_found
+        return
+      end
+
+      entries = entries.includes(:tags).offset((page - 1) * per_page).limit(per_page)
+
       render json: {
         page: page,
         limit: per_page,
@@ -29,11 +43,10 @@ module Api
     def build_pagination_links(current_page, total_pages, query_params)
       base_url = request.base_url
       path = "/api/search"
-      query_string = build_query_string(query_params)
 
       links = {
         self: {
-          href: "#{base_url}#{path}#{query_string}"
+          href: "#{base_url}#{path}#{build_query_string(query_params, page: current_page)}"
         },
         first: {
           href: "#{base_url}#{path}#{build_query_string(query_params, page: 1)}"

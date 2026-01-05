@@ -59,6 +59,78 @@ RSpec.describe "Api::EntriesController", type: :request do
       expect(json["_links"]["last"]).to be_present
       expect(json["_links"]["next"]).to be_present
     end
+
+    it "returns 404 when page is beyond total pages" do
+      create_list(:entry, 25, user: user)
+      get "/api/entries?page=108&perPage=10", headers: auth_headers
+      expect(response).to have_http_status(:not_found)
+      json = json_response
+      expect(json["type"]).to eq("https://tools.ietf.org/html/rfc2616#section-10")
+      expect(json["title"]).to eq("An error occurred")
+      expect(json["status"]).to eq(404)
+      expect(json["detail"]).to eq("Not Found")
+    end
+
+    it "clamps page 0 or negative to page 1" do
+      create_list(:entry, 5, user: user)
+      get "/api/entries?page=0&perPage=10", headers: auth_headers
+      json = json_response
+      expect(json["page"]).to eq(1)
+      expect(json["pages"]).to eq(1)
+
+      get "/api/entries?page=-5&perPage=10", headers: auth_headers
+      json = json_response
+      expect(json["page"]).to eq(1)
+      expect(json["pages"]).to eq(1)
+    end
+
+    it "returns page 1 with empty items when total is 0" do
+      get "/api/entries", headers: auth_headers
+      json = json_response
+      expect(json["page"]).to eq(1)
+      expect(json["pages"]).to eq(1)
+      expect(json["total"]).to eq(0)
+      expect(json["_embedded"]["items"]).to eq([])
+      expect(json["_links"]["next"]).to be_nil
+    end
+
+    it "returns 404 when requesting page 2 with total 0" do
+      get "/api/entries?page=2", headers: auth_headers
+      expect(response).to have_http_status(:not_found)
+      json = json_response
+      expect(json["status"]).to eq(404)
+      expect(json["detail"]).to eq("Not Found")
+    end
+
+    it "does not include next link when on last page" do
+      create_list(:entry, 25, user: user)
+      get "/api/entries?page=3&perPage=10", headers: auth_headers
+      json = json_response
+      expect(json["page"]).to eq(3)
+      expect(json["pages"]).to eq(3)
+      expect(json["_links"]["next"]).to be_nil
+      expect(json["_links"]["last"]).to be_present
+    end
+
+    it "clamps per_page to valid range" do
+      create_list(:entry, 5, user: user)
+      get "/api/entries?page=1&perPage=0", headers: auth_headers
+      json = json_response
+      expect(json["limit"]).to eq(1)
+
+      get "/api/entries?page=1&perPage=200", headers: auth_headers
+      json = json_response
+      expect(json["limit"]).to eq(100)
+    end
+
+    it "allows page 1 when total is 0" do
+      get "/api/entries?page=1&perPage=10", headers: auth_headers
+      json = json_response
+      expect(response).to have_http_status(:success)
+      expect(json["page"]).to eq(1)
+      expect(json["pages"]).to eq(1)
+      expect(json["total"]).to eq(0)
+    end
   end
 
   describe "GET /api/entries/:id" do
@@ -152,12 +224,16 @@ RSpec.describe "Api::EntriesController", type: :request do
   end
 
   describe "POST /api/entries/:id/tags" do
-    it "adds tags to entry" do
+    it "adds tags to entry and returns JSON" do
       post "/api/entries/#{entry.id}/tags", params: {
         tags: "newtag1,newtag2"
-      }, headers: auth_headers
+      }, headers: auth_headers.merge("Content-Type" => "application/json")
 
-      expect(response).to have_http_status(:redirect)
+      expect(response).to have_http_status(:success)
+      json = json_response
+      expect(json).to be_an(Array)
+      expect(json.length).to eq(2)
+      expect(json.map { |t| t["label"] }).to contain_exactly("newtag1", "newtag2")
       entry.reload
       expect(entry.tags.pluck(:label)).to include("newtag1", "newtag2")
     end
