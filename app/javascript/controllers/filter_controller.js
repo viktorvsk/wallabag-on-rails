@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["form", "tagsInput", "page"]
+  static targets = ["form", "tagsInput", "tagsExcludeInput", "page"]
   static values = { debounceDelay: Number }
 
   connect() {
@@ -41,6 +41,11 @@ export default class extends Controller {
     this.debouncedSubmit()
   }
 
+  updateExcludeTags(event) {
+    this.pageTarget.value = 1
+    this.debouncedSubmit()
+  }
+
   updateSort(event) {
     this.pageTarget.value = 1
     this.submitForm()
@@ -57,6 +62,25 @@ export default class extends Controller {
   toggleTag(event) {
     const tag = event.currentTarget.dataset.tag
     const tagsInput = this.tagsInputTarget
+    const currentTags = tagsInput.value.split(",").map(t => t.trim()).filter(t => t.length > 0)
+
+    if (currentTags.includes(tag)) {
+      const newTags = currentTags.filter(t => t !== tag)
+      tagsInput.value = newTags.join(", ")
+    } else {
+      currentTags.push(tag)
+      tagsInput.value = currentTags.join(", ")
+    }
+    
+    this.pageTarget.value = 1
+    this.submitForm()
+  }
+
+  toggleExcludeTag(event) {
+    const tag = event.currentTarget.dataset.tag
+    const tagsInput = this.tagsExcludeInputTarget
+
+
     const currentTags = tagsInput.value.split(",").map(t => t.trim()).filter(t => t.length > 0)
     
     if (currentTags.includes(tag)) {

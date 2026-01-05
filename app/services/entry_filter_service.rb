@@ -40,6 +40,11 @@ class EntryFilterService
       entries = entries.with_tags(tag_labels)
     end
 
+    if @params[:exclude_tags].present?
+      exclude_tag_labels = @params[:exclude_tags].split(",").map(&:strip)
+      entries = entries.with_exclude_tags(exclude_tag_labels)
+    end
+
     entries = entries.since(@params[:since].to_i) if @params[:since].present?
 
     entries = entries.by_domain(@params[:domain_name]) if @params[:domain_name].present?

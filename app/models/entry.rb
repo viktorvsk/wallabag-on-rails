@@ -26,6 +26,12 @@ class Entry < ApplicationRecord
   scope :with_tags, ->(tag_labels) {
     joins(:tags).where(tags: { label: tag_labels }).distinct
   }
+  scope :with_exclude_tags, ->(tag_labels) {
+      where.not(
+        id: joins(:tags).where(tags: { label: tag_labels }).select(:id)
+      )
+      .distinct
+  }
   scope :since, ->(timestamp) { where("updated_at >= ?", Time.at(timestamp)) }
   scope :sorted_by, ->(field, direction = :desc) {
     order(field => direction)
