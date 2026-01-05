@@ -56,6 +56,11 @@ Rails.application.routes.draw do
     get "info", to: "information#info"
   end
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  get "login", to: "sessions#new", as: :login
+  post "login", to: "sessions#create"
+  delete "logout", to: "sessions#destroy", as: :logout
+
+  resources :entries, only: [ :index ]
+
+  root "entries#index"
 end
