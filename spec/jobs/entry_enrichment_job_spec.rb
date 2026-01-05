@@ -10,7 +10,8 @@ RSpec.describe EntryEnrichmentJob, type: :job do
       language: "en",
       published_at: Time.parse("2025-04-08T07:25:01+00:00"),
       authors: "John Doe",
-      origin_url: entry.url
+      origin_url: entry.url,
+      reading_time: 1
     }
   end
 
@@ -33,6 +34,7 @@ RSpec.describe EntryEnrichmentJob, type: :job do
         expect(entry.authors).to eq("John Doe")
         expect(entry.origin_url).to eq(entry.url)
         expect(entry.published_at).to eq(Time.parse("2025-04-08T07:25:01+00:00"))
+        expect(entry.reading_time).to be >= 1
       end
     end
 

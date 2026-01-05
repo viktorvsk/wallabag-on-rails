@@ -15,6 +15,15 @@ class EntryFilterService
   def apply_filters
     entries = @entries
 
+    case @params[:status]
+    when "starred"
+      entries = entries.starred
+    when "archived"
+      entries = entries.archived
+    when "unarchived"
+      entries = entries.unarchived
+    end
+
     entries = entries.archived if @params[:archive] == "1"
     entries = entries.unarchived if @params[:archive] == "0"
 
@@ -33,6 +42,21 @@ class EntryFilterService
 
     entries = entries.by_domain(@params[:domain_name]) if @params[:domain_name].present?
 
+    if @params[:min_reading_time].present?
+      min_time = @params[:min_reading_time].to_i
+      entries = entries.where("reading_time >= ?", min_time) if min_time > 0
+    end
+
+    if @params[:max_reading_time].present?
+      max_time = @params[:max_reading_time].to_i
+      entries = entries.where("reading_time <= ?", max_time) if max_time > 0
+    end
+
+    if @params[:search].present?
+      search_term = "%#{@params[:search]}%"
+      entries = entries.where("title ILIKE ? OR content ILIKE ?", search_term, search_term)
+    end
+
     entries
   end
 
@@ -47,6 +71,10 @@ class EntryFilterService
       entries.order(updated_at: order_direction.to_sym)
     when "archived"
       entries.order(archived: order_direction.to_sym, created_at: :desc)
+    when "reading_time"
+      entries.order(reading_time: order_direction.to_sym, created_at: :desc)
+    when "title"
+      entries.order(title: order_direction.to_sym, created_at: :desc)
     else
       entries.order(created_at: :desc)
     end

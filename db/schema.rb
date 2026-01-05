@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_04_171739) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_05_002927) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_04_171739) do
     t.boolean "public", default: false, null: false
     t.string "public_uid"
     t.datetime "published_at"
+    t.integer "reading_time", default: 0, null: false
     t.boolean "starred", default: false, null: false
     t.text "title"
     t.datetime "updated_at", null: false

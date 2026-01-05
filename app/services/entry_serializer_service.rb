@@ -26,7 +26,7 @@ class EntrySerializerService
       annotations: [],
       mimetype: entry.content.present? ? "text/html" : nil,
       language: entry.language,
-      reading_time: 0,
+      reading_time: entry.reading_time || 0,
       domain_name: entry.domain_name,
       preview_picture: entry.preview_picture,
       http_status: nil,

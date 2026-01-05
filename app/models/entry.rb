@@ -14,6 +14,7 @@ class Entry < ApplicationRecord
 
   before_validation :set_hashed_url, if: :url_changed?
   before_create :generate_public_uid, if: -> { public? && public_uid.blank? }
+  before_save :calculate_reading_time, if: :content_changed?
 
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
@@ -51,5 +52,32 @@ class Entry < ApplicationRecord
 
   def set_hashed_url
     self.hashed_url = Digest::SHA1.hexdigest(url) if url.present?
+  end
+
+  def calculate_reading_time
+    self.reading_time = compute_reading_time(content)
+  end
+
+  def compute_reading_time(content)
+    return 0 if content.blank?
+
+    text = strip_html_tags(content)
+    word_count = count_words(text)
+    return 0 if word_count.zero?
+
+    reading_time = (word_count / 200.0).ceil
+    [ reading_time, 1 ].max
+  end
+
+  def strip_html_tags(html)
+    return "" if html.blank?
+
+    html.gsub(/<[^>]*>/, " ").gsub(/\s+/, " ").strip
+  end
+
+  def count_words(text)
+    return 0 if text.blank?
+
+    text.split(/\s+/).reject(&:empty?).count
   end
 end

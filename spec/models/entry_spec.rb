@@ -62,4 +62,36 @@ RSpec.describe Entry, type: :model do
       expect(Entry.starred).not_to include(unstarred_entry)
     end
   end
+
+  describe "reading_time calculation" do
+    let(:user) { create(:user) }
+
+    it "calculates reading_time when content is set" do
+      entry = create(:entry, user: user, content: "<p>#{('word ' * 250).strip}</p>")
+      expect(entry.reading_time).to be >= 1
+    end
+
+    it "sets reading_time to 0 for blank content" do
+      entry = create(:entry, user: user, content: "")
+      expect(entry.reading_time).to eq(0)
+    end
+
+    it "sets reading_time to 0 for nil content" do
+      entry = create(:entry, user: user, content: nil)
+      expect(entry.reading_time).to eq(0)
+    end
+
+    it "recalculates reading_time when content changes" do
+      entry = create(:entry, user: user, content: "<p>Short content</p>")
+      initial_reading_time = entry.reading_time
+
+      entry.update!(content: "<p>#{('word ' * 500).strip}</p>")
+      expect(entry.reading_time).to be > initial_reading_time
+    end
+
+    it "strips HTML tags before calculating reading_time" do
+      entry = create(:entry, user: user, content: "<p><strong>This</strong> is a <em>test</em> with many words repeated many times.</p>")
+      expect(entry.reading_time).to be >= 1
+    end
+  end
 end

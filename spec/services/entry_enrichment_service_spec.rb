@@ -38,6 +38,8 @@ RSpec.describe EntryEnrichmentService, type: :service do
         expect(result[:authors]).to eq("John Doe")
         expect(result[:origin_url]).to eq(url)
         expect(result[:published_at]).to be_a(Time)
+        expect(result[:reading_time]).to be_a(Integer)
+        expect(result[:reading_time]).to be >= 1
       end
 
       it "parses published_at correctly" do
@@ -62,6 +64,64 @@ RSpec.describe EntryEnrichmentService, type: :service do
 
         result = service.call
         expect(result[:published_at]).to be_nil
+      end
+
+      it "calculates reading_time for content with many words" do
+        long_content = "<p>#{('word ' * 500).strip}</p>"
+        response_with_long_content = {
+          "url" => url,
+          "title" => "Long Article",
+          "content" => long_content,
+          "language" => "en",
+          "published_at" => nil,
+          "authors" => "John Doe",
+          "origin_url" => url
+        }.to_json
+
+        stub_request(:get, "http://#{graby_host}/extract_from_url")
+          .with(query: { url: url })
+          .to_return(status: 200, body: response_with_long_content, headers: { "Content-Type" => "application/json" })
+
+        result = service.call
+        expect(result[:reading_time]).to be >= 2
+      end
+
+      it "returns reading_time of 0 for blank content" do
+        response_with_blank_content = {
+          "url" => url,
+          "title" => "Empty Article",
+          "content" => "",
+          "language" => "en",
+          "published_at" => nil,
+          "authors" => "John Doe",
+          "origin_url" => url
+        }.to_json
+
+        stub_request(:get, "http://#{graby_host}/extract_from_url")
+          .with(query: { url: url })
+          .to_return(status: 200, body: response_with_blank_content, headers: { "Content-Type" => "application/json" })
+
+        result = service.call
+        expect(result[:reading_time]).to eq(0)
+      end
+
+      it "returns reading_time of 0 for nil content" do
+        response_with_nil_content = {
+          "url" => url,
+          "title" => "Empty Article",
+          "content" => nil,
+          "language" => "en",
+          "published_at" => nil,
+          "authors" => "John Doe",
+          "origin_url" => url
+        }.to_json
+
+        stub_request(:get, "http://#{graby_host}/extract_from_url")
+          .with(query: { url: url })
+          .to_return(status: 200, body: response_with_nil_content, headers: { "Content-Type" => "application/json" })
+
+        result = service.call
+        expect(result[:reading_time]).to eq(0)
       end
     end
 

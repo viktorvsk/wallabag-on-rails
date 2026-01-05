@@ -48,17 +48,42 @@ class EntryEnrichmentService
 
   def parse_response(body)
     data = JSON.parse(body)
+    content = data["content"]
 
     {
       title: data["title"],
-      content: data["content"],
+      content: content,
       language: data["language"],
       published_at: parse_published_at(data["published_at"]),
       authors: data["authors"],
-      origin_url: data["origin_url"]
+      origin_url: data["origin_url"],
+      reading_time: calculate_reading_time(content)
     }
   rescue JSON::ParserError => e
     raise EnrichmentError, "Invalid JSON response: #{e.message}"
+  end
+
+  def calculate_reading_time(content)
+    return 0 if content.blank?
+
+    text = strip_html_tags(content)
+    word_count = count_words(text)
+    return 0 if word_count.zero?
+
+    reading_time = (word_count / 200.0).ceil
+    [ reading_time, 1 ].max
+  end
+
+  def strip_html_tags(html)
+    return "" if html.blank?
+
+    html.gsub(/<[^>]*>/, " ").gsub(/\s+/, " ").strip
+  end
+
+  def count_words(text)
+    return 0 if text.blank?
+
+    text.split(/\s+/).reject(&:empty?).count
   end
 
   def parse_published_at(value)

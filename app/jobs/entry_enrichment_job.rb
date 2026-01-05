@@ -15,7 +15,8 @@ class EntryEnrichmentJob < ApplicationJob
       language: enrichment_data[:language],
       published_at: enrichment_data[:published_at],
       authors: enrichment_data[:authors],
-      origin_url: enrichment_data[:origin_url]
+      origin_url: enrichment_data[:origin_url],
+      reading_time: enrichment_data[:reading_time]
     )
   rescue ActiveRecord::RecordNotFound
   rescue EntryEnrichmentService::EnrichmentError => e

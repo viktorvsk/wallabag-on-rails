@@ -60,7 +60,7 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
 
-  resources :entries, only: [ :index ]
+  resources :entries, only: [ :index, :show, :update, :destroy ]
 
   root "entries#index"
 end
