@@ -8,7 +8,7 @@ class EntriesController < ApplicationController
     entries = EntryFilterService.new(current_user.entries, params).call
 
     @page = params[:page]&.to_i || 1
-    @per_page = 20
+    @per_page = params[:per_page]&.to_i || 20
     @total = entries.count
     @total_pages = (@total.to_f / @per_page).ceil
     @entries = entries.offset((@page - 1) * @per_page).limit(@per_page)
@@ -55,7 +55,7 @@ class EntriesController < ApplicationController
       "quote" => params[:quote].present? ? [ params[:quote] ] : [],
       "ranges" => []
     }
-    annotation = AnnotationService.create_for_entry(@entry, annotation_data)
+    AnnotationService.create_for_entry(@entry, annotation_data)
     @entry.reload
     @annotations = @entry.annotations.order(created_at: :desc)
 
@@ -92,17 +92,26 @@ class EntriesController < ApplicationController
   def bulk_add_tags
     entry_ids_param = params[:entry_ids] || ""
     tag_labels = params[:tags] || ""
+    params.delete(:tags)
 
-    entry_ids = if entry_ids_param.is_a?(Array)
-      entry_ids_param.map(&:to_i)
-    else
-      entry_ids_param.split(",").map(&:strip).reject(&:empty?).map(&:to_i)
-    end
+    if tag_labels
 
-    entries = current_user.entries.where(id: entry_ids)
+      entry_ids = if entry_ids_param.is_a?(Array)
+        entry_ids_param.map(&:to_i)
+      else
+        entry_ids_param.split(",").map(&:strip).reject(&:empty?).map(&:to_i)
+      end
 
-    entries.each do |entry|
-      TagManagementService.add_tags_to_entry(entry, tag_labels)
+      entries = if params[:select_all_matching] == "true"
+        EntryFilterService.new(current_user.entries, params).call
+      else
+        current_user.entries.where(id: entry_ids)
+      end
+
+      entries.each do |entry|
+        TagManagementService.add_tags_to_entry(entry, tag_labels)
+      end
+
     end
 
     respond_to do |format|
@@ -114,19 +123,26 @@ class EntriesController < ApplicationController
   def bulk_remove_tags
     entry_ids_param = params[:entry_ids] || ""
     tag_labels = params[:tags] || ""
+    params.delete(:tags)
 
-    entry_ids = if entry_ids_param.is_a?(Array)
-      entry_ids_param.map(&:to_i)
-    else
-      entry_ids_param.split(",").map(&:strip).reject(&:empty?).map(&:to_i)
-    end
+    if tag_labels
+      entry_ids = if entry_ids_param.is_a?(Array)
+        entry_ids_param.map(&:to_i)
+      else
+        entry_ids_param.split(",").map(&:strip).reject(&:empty?).map(&:to_i)
+      end
 
-    entries = current_user.entries.where(id: entry_ids)
-    tag_labels_array = tag_labels.split(",").map(&:strip).reject(&:empty?)
+      entries = if params[:select_all_matching] == "true"
+        EntryFilterService.new(current_user.entries, params).call
+      else
+        current_user.entries.where(id: entry_ids)
+      end
+      tag_labels_array = tag_labels.split(",").map(&:strip).reject(&:empty?)
 
-    entries.each do |entry|
-      tags = Tag.where(label: tag_labels_array)
-      entry.tags.delete(tags)
+      entries.each do |entry|
+        tags = Tag.where(label: tag_labels_array)
+        entry.tags.delete(tags)
+      end
     end
 
     respond_to do |format|

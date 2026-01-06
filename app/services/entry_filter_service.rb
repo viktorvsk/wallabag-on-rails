@@ -15,20 +15,28 @@ class EntryFilterService
   def apply_filters
     entries = @entries
 
-    case @params[:status]
-    when "starred"
-      entries = entries.starred
-    when "unstarred"
-      entries = entries.unstarred
-    when "archived"
-      entries = entries.archived
-    when "unarchived"
-      entries = entries.unarchived
+    # Handle multiple statuses
+    if @params[:status].present?
+      statuses = @params[:status].is_a?(Array) ? @params[:status] : @params[:status].split(",")
+      statuses = statuses.map(&:strip).reject(&:empty?)
+
+      statuses.each do |status|
+        case status
+        when "starred"
+          entries = entries.starred
+        when "unstarred"
+          entries = entries.unstarred
+        when "archived"
+          entries = entries.archived
+        when "unarchived"
+          entries = entries.unarchived
+        end
+      end
     end
 
+    # Legacy params support (if still used)
     entries = entries.archived if @params[:archive] == "1"
     entries = entries.unarchived if @params[:archive] == "0"
-
     entries = entries.starred if @params[:starred] == "1"
     entries = entries.unstarred if @params[:starred] == "0"
 
@@ -47,7 +55,11 @@ class EntryFilterService
 
     entries = entries.since(@params[:since].to_i) if @params[:since].present?
 
-    entries = entries.by_domain(@params[:domain_name]) if @params[:domain_name].present?
+    if @params[:domain_name].present?
+      domains = @params[:domain_name].is_a?(Array) ? @params[:domain_name] : @params[:domain_name].split(",")
+      domains = domains.map(&:strip).reject(&:empty?)
+      entries = entries.where(id: entries.select { |e| domains.include?(e.domain_name) }) if domains.any?
+    end
 
     if @params[:min_reading_time].present?
       min_time = @params[:min_reading_time].to_i

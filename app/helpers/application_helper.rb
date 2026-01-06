@@ -38,4 +38,30 @@ module ApplicationHelper
     metadata << "Saved #{time_ago_in_words(entry.created_at)} ago"
     safe_join(metadata.map { |m| content_tag(:span, m, class: "text-sm text-gray-500") }, content_tag(:span, "•", class: "text-gray-300 mx-2"))
   end
+
+  def highlight_entry_content(entry)
+    content = sanitize_entry_content(entry.content)
+    return "" if content.blank?
+
+    # Clone content to avoid modifying the original string in place if it were mutable (though sanitize returns new string)
+    highlighted = content.dup
+
+    entry.annotations.each do |annotation|
+      # quote is serialized as Array
+      quotes = annotation.quote
+      next unless quotes.is_a?(Array)
+
+      quotes.each do |q|
+        next if q.blank?
+
+        # Simple substitution.
+        # We use a specific mark class for styling.
+        # This approach assumes the quote text matches exactly what's in the HTML (newlines/spaces might vary).
+        # ideally we would normalize spaces.
+        highlighted.gsub!(q, "<mark class=\"bg-yellow-200 text-gray-900 rounded-sm px-0.5 mx-0.5\">#{q}</mark>")
+      end
+    end
+
+    highlighted.html_safe
+  end
 end

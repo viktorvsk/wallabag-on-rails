@@ -24,7 +24,16 @@
 
     <%= render "filters" %>
 
-    <div data-controller="bulk-actions" class="mb-4">
+    <div data-controller="bulk-actions" data-bulk-actions-total-value="<%= @total %>" data-bulk-actions-count-value="<%= @entries.count %>" class="mb-4">
+      <div data-bulk-actions-target="selectAllBanner" class="hidden bg-blue-50 border border-blue-100 p-3 text-center text-sm text-blue-800 mb-4 rounded-lg">
+        <span data-bulk-actions-target="selectAllMessage">
+          All <span class="font-bold"><%= @entries.count %></span> entries on this page are selected.
+        </span>
+        <button type="button" data-action="click->bulk-actions#selectAllMatching" class="underline font-bold hover:text-blue-900 ml-1">
+          Select all <%= @total %> entries
+        </button>
+      </div>
+
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-4">
           <label class="flex items-center gap-2 cursor-pointer">
@@ -40,13 +49,15 @@
         </div>
 
         <div data-bulk-actions-target="actions" class="hidden flex items-center gap-2">
-          <%= form_with url: bulk_tags_entries_path, method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+            <%= hidden_field_tag :select_all_matching, "false", data: { bulk_actions_target: "selectAllMatchingInput" } %>
             <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "entryIds" } %>
             <%= f.text_field :tags, placeholder: "Add tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
             <%= f.submit "Add Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
           <% end %>
 
-          <%= form_with url: bulk_tags_entries_path, method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+            <%= hidden_field_tag :select_all_matching, "false", data: { bulk_actions_target: "selectAllMatchingInput" } %>
             <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "removeEntryIds" } %>
             <%= f.text_field :tags, placeholder: "Remove tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
             <%= f.submit "Remove Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700" %>
@@ -72,7 +83,7 @@
 
       <% if @total_pages > 1 %>
         <div class="flex items-center justify-center gap-2 mb-8">
-          <%= link_to entries_path(params.permit(:status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order).merge(page: @page - 1)),
+          <%= link_to entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order).merge(page: @page - 1)),
               class: "px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 #{'opacity-50 cursor-not-allowed' if @page == 1}",
               aria: { label: "Previous page" },
               disabled: @page == 1 do %>
@@ -83,7 +94,7 @@
             Page <%= @page %> of <%= @total_pages %>
           </span>
 
-          <%= link_to entries_path(params.permit(:status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order).merge(page: @page + 1)),
+          <%= link_to entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order).merge(page: @page + 1)),
               class: "px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 #{'opacity-50 cursor-not-allowed' if @page >= @total_pages}",
               aria: { label: "Next page" },
               disabled: @page >= @total_pages do %>
