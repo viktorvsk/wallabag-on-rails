@@ -48,12 +48,12 @@
           <span data-bulk-actions-target="count" class="text-sm text-gray-600">0 selected</span>
         </div>
 
-        <div data-bulk-actions-target="actions" class="hidden flex items-center gap-2">
+        <div data-bulk-actions-target="actions" class="hidden flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
           <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
             <%= hidden_field_tag :select_all_matching, "false", data: { bulk_actions_target: "selectAllMatchingInput" } %>
             <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "entryIds" } %>
             <%= f.text_field :tags, placeholder: "Add tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
-            <%= f.submit "Add Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
+            <%= f.submit "Add Tags", class: "px-3 w-full py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
           <% end %>
 
           <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
