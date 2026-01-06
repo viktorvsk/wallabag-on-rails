@@ -49,18 +49,18 @@
         </div>
 
         <div data-bulk-actions-target="actions" class="hidden flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
-          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :post, local: false, data: { bulk_actions_target: "tagForm", turbo_frame: "_top" }, class: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto" do |f| %>
             <%= hidden_field_tag :select_all_matching, "false", data: { bulk_actions_target: "selectAllMatchingInput" } %>
             <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "entryIds" } %>
-            <%= f.text_field :tags, placeholder: "Add tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
-            <%= f.submit "Add Tags", class: "px-3 w-full py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
+            <%= f.text_field :tags, placeholder: "Add tags...", class: "w-full sm:w-48 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
+            <%= f.submit "Add Tags", class: "w-full sm:w-auto px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700" %>
           <% end %>
 
-          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex items-center gap-2" do |f| %>
+          <%= form_with url: bulk_tags_entries_path(params.permit(:commit, :exclude_tags, :per_page, :page, :status, :search, :domain_name, :min_reading_time, :max_reading_time, :tags, :sort, :order)), method: :delete, local: false, data: { bulk_actions_target: "removeTagForm", turbo_frame: "_top" }, class: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto" do |f| %>
             <%= hidden_field_tag :select_all_matching, "false", data: { bulk_actions_target: "selectAllMatchingInput" } %>
             <%= f.hidden_field :entry_ids, data: { bulk_actions_target: "removeEntryIds" } %>
-            <%= f.text_field :tags, placeholder: "Remove tags...", class: "px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
-            <%= f.submit "Remove Tags", class: "px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700" %>
+            <%= f.text_field :tags, placeholder: "Remove tags...", class: "w-full sm:w-48 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" %>
+            <%= f.submit "Remove Tags", class: "w-full sm:w-auto px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700" %>
           <% end %>
         </div>
       </div>
@@ -194,7 +194,7 @@
                         <span class="text-sm text-gray-500"> or drag and drop</span>
                         <%= f.file_field :file, accept: "application/json,.json", class: "sr-only", data: { import_target: "fileInput", action: "change->import#handleFileSelect" } %>
                       </label>
-                      <p class="text-xs text-gray-500">JSON file up to 10MB</p>
+                      <p class="text-xs text-gray-500">JSON file up to 100MB</p>
                     </div>
                   </div>
                 </div>

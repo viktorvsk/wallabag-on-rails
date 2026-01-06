@@ -14,8 +14,11 @@
   <div
     id="tag_manager_panel_<%= entry.id %>"
     data-tag-manager-target="panel"
-    class="hidden absolute top-full left-0 mt-2 z-50 w-80 bg-white rounded-xl shadow-lg border border-gray-200 p-4"
+    class="hidden fixed inset-0 z-50 transition-opacity duration-200"
   >
+    <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" aria-hidden="true" data-action="click->tag-manager#close"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white rounded-xl shadow-xl border border-gray-200 p-4 w-full max-w-sm sm:w-96 pointer-events-auto transform transition-all scale-100 opactiy-100">
     <div class="flex items-center justify-between mb-3">
       <h3 class="text-sm font-semibold text-gray-900">Manage Tags</h3>
       <button
@@ -67,11 +70,11 @@
           Cancel
         </button>
       </div>
-    <% end %>
-
     <% if entry.tags.any? %>
       <%= render "current_tags", entry: entry %>
     <% end %>
+    <% end %>
+      </div>
+    </div>
   </div>
 </div>
-
