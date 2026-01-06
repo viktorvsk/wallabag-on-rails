@@ -10,8 +10,8 @@ Rails.application.routes.draw do
   post "oauth/v2/token", to: "oauth/token#create"
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   namespace :api do
     get "annotations/:entry", to: "annotations#index", constraints: { entry: /\d+/ }, as: :annotations_for_entry
