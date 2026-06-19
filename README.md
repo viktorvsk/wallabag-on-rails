@@ -1,24 +1,34 @@
-# README
+# Wallabag on Rails
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A self-hosted **read-it-later** / article-saving application, reimplemented in Ruby on Rails and compatible with the [wallabag](https://wallabag.org) API.
 
-Things you may want to cover:
+Save web pages for distraction-free reading later: it extracts the readable content of a URL, stores it as an entry, and supports tags, annotations and automatic tagging rules. It exposes a wallabag-compatible REST API (OAuth2 token auth), so existing wallabag mobile apps and browser extensions can talk to this server. Entries can be exported to XML, JSON, TXT, CSV, PDF, EPUB and MOBI.
 
-* Ruby version
+Content extraction is delegated to a [Graby](https://github.com/viktorvsk/graby-web) HTTP service (configured via `GRABY_WEB_HOST`).
 
-* System dependencies
+## Requirements
 
-* Configuration
+- Ruby 3.3.4
+- PostgreSQL
+- A reachable [graby-web](https://github.com/viktorvsk/graby-web) instance for article extraction
 
-* Database creation
+## Getting started
 
-* Database initialization
+```sh
+bin/setup    # install dependencies and prepare the database
+bin/dev      # start the app (see Procfile.dev)
+```
 
-* How to run the test suite
+Or with Docker:
 
-* Services (job queues, cache servers, search engines, etc.)
+```sh
+docker compose up
+```
 
-* Deployment instructions
+The wallabag-compatible API surface is documented in [`wallabag.openapi.json`](wallabag.openapi.json).
 
-* ...
+## Tests
+
+```sh
+bundle exec rspec
+```
